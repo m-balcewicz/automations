@@ -124,14 +124,39 @@ Our custom theme uses a carefully selected color palette:
 ## 🌍 Cross-Platform Compatibility
 
 ### Supported Operating Systems
-- **macOS**: Full support with Homebrew integration
+- **macOS**: Full support with Homebrew integration (zsh + Powerlevel10k)
 - **Linux**: Ubuntu, Debian, CentOS, Fedora, Arch
+- **Linux HPC clusters**: bash-based systems (e.g. [JUSUF at JSC](https://apps.fz-juelich.de/jsc/hps/jusuf/environment.html)) — no root required
 - **Synology NAS**: DSM 6.x and 7.x compatible
 
 ### OS-Specific Features
 - **macOS**: Homebrew package management, Apple-specific aliases
 - **Linux**: Package manager detection (apt, yum, pacman)
+- **HPC (bash)**: Shared aliases + p10k-style prompt via `make bash-setup`
 - **Universal**: Git, SSH, and development tool configurations
+
+### Linux HPC / Bash Support
+
+The alias files (`personal/aliases/*.zsh`) are written to be **bash-compatible**
+despite the `.zsh` extension — they contain only plain aliases and POSIX-style
+conditionals, so the same files work in both shells.
+
+For bash-only environments (like JUSUF login nodes):
+
+```bash
+# From the repo root on the cluster:
+make bash-setup        # installs a source line into ~/.bashrc
+source ~/.bashrc       # activate
+```
+
+This provides:
+- The same aliases (`gs`, `ll`, `goPROJECT`, `jstat`, ...)
+- A prompt mimicking the Powerlevel10k "pure" style (same color palette,
+  conda env + git branch segments, ❯ prompt char)
+- Conda auto-detection from `$HOME` (no root needed)
+
+Files: `personal/bash/bashrc` (entry point), `personal/bash/bash_prompt.sh` (prompt),
+`data/install_bash_env.sh` (installer).
 
 ## 📖 Usage Examples
 

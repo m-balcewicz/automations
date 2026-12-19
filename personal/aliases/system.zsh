@@ -8,8 +8,14 @@
 # Directory colors - set to orange (~#EE8133)
 # LSCOLORS: used by macOS native ls (first pair = directory)
 export LSCOLORS="Dxfxcxdxbxegedabagacad"
-# LS_COLORS: used by GNU ls (Linux) - replace any existing di= value
-export LS_COLORS="${LS_COLORS//di=*([^:]):/}di=38;5;214:"
+# LS_COLORS: used by GNU ls (Linux) - portable across bash and zsh.
+# Strip any existing di= entry, then prepend our orange one.
+if [ -n "$LS_COLORS" ]; then
+    LS_COLORS="di=38;5;214:$(printf '%s' "$LS_COLORS" | sed -E 's/(^|:)di=[^:]*//g; s/^://; s/:$//')"
+else
+    LS_COLORS="di=38;5;214:"
+fi
+export LS_COLORS
 
 # Shell editing/reloading
 alias zshconfig="$EDITOR ~/.zshrc"

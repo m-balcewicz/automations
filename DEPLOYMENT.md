@@ -52,6 +52,7 @@ make            # or: make help  - show all available targets
 | `make setup` | Complete interactive setup (same as `./setup.sh`) |
 | `make personal` | Personal environment only |
 | `make zsh` / `make plugins` / `make fonts` / `make neovim` | Individual components |
+| `make bash-setup` | Bash environment for Linux HPC clusters (e.g. JUSUF) |
 | `make check` | Syntax-check all shell scripts (bash + zsh) |
 | `make verify` | Compare local installation against repo configs |
 | `make tools-installed` | List third-party tools actually installed |
@@ -208,6 +209,45 @@ cd /volume1/homes/your-username
 ./setup.sh
 
 # Note: Some features may have limited functionality on DSM
+```
+
+### Linux HPC Cluster Deployment (bash-only, e.g. JUSUF at JSC)
+
+HPC login nodes typically run **bash only** (no root, no shell changes).
+The repo supports this via `personal/bash/`:
+
+```bash
+# 1. Clone the repo on the cluster
+git clone https://github.com/m-balcewicz/AUTOMATIONS.git automations
+cd automations
+
+# 2. Install the bash environment (idempotent, backs up ~/.bashrc)
+make bash-setup
+
+# 3. Activate
+source ~/.bashrc
+```
+
+What you get:
+- **Same aliases** as the zsh setup (`gs`, `ll`, `goPROJECT`, `jstat`, ...)
+  — the `personal/aliases/*.zsh` files are bash-compatible by design
+- **p10k-style prompt** (`personal/bash/bash_prompt.sh`): same color palette,
+  conda env + git branch segments, ❯ prompt char (red on error)
+- **Conda auto-detection** from `$HOME/miniconda3` or `$HOME/opt/miniconda3`
+  (install miniconda in `$HOME` — no root needed)
+
+JUSUF-specific notes (see the
+[JSC environment docs](https://apps.fz-juelich.de/jsc/hps/jusuf/environment.html)):
+- Persistent settings belong in `~/.bashrc` / `~/.profile`
+- Activate your project per session: `jutil env activate -p <project>`
+- Use `$PROJECT`, `$SCRATCH`, `$DATA`, `$ARCHIVE` for storage paths
+- The bashrc adds `goPROJECT`/`goSCRATCH`/`goDATA` shortcuts and
+  `jstat`/`jcanc`/`jnodes` SLURM aliases
+
+Manual alternative (without `make bash-setup`): append these lines to `~/.bashrc`:
+```bash
+export AUTOMATIONS_DIR="$HOME/automations"
+source "$AUTOMATIONS_DIR/personal/bash/bashrc"
 ```
 
 ## 🔍 Post-Installation Verification

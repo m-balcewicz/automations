@@ -1,0 +1,79 @@
+# ---------------------------------------
+# Filename: bashrc
+# Author: Martin Balcewicz
+# Date: December 2026
+# Description: Bash configuration for Linux HPC clusters (e.g. JUSUF at JSC).
+#              Mirrors the zsh setup: same aliases, same prompt style,
+#              conda integration. Source-compatible with bash 3.2 - 5.x.
+#
+# Install on the cluster:
+#   1. Copy this repo to the cluster (git clone)
+#   2. From the repo root:  make bash-setup
+#      (or manually: append the "source" line below to ~/.bashrc)
+#
+# JUSUF notes (https://apps.fz-juelich.de/jsc/hps/jusuf/environment.html):
+#   - Login shell is /bin/bash; settings go in ~/.bashrc / ~/.profile
+#   - No root access: use conda/miniconda in $HOME for Python tooling
+#   - Activate projects with: jutil env activate -p <project>
+#   - Storage via $PROJECT / $SCRATCH / $DATA / $ARCHIVE variables
+# ---------------------------------------
+
+# Guard: only run in interactive shells
+case $- in
+    *i*) ;;
+    *) return 0 ;;
+esac
+
+# --- Resolve repo location (override with AUTOMATIONS_DIR) ---
+_AUTOMATIONS_DIR="${AUTOMATIONS_DIR:-$HOME/automations}"
+
+if [ -d "$_AUTOMATIONS_DIR" ]; then
+    # --- Shared aliases (same files as the zsh setup) ---
+    # system.zsh and navigation.zsh contain plain POSIX-ish aliases that
+    # work identically in bash; they are sourced here for parity.
+    for _af in system navigation dev remote python; do
+        # shellcheck source=/dev/null
+        [ -f "$_AUTOMATIONS_DIR/personal/aliases/${_af}.zsh" ] && \
+            source "$_AUTOMATIONS_DIR/personal/aliases/${_af}.zsh"
+    done
+    unset _af
+
+    # --- Prompt: p10k-pure style for bash ---
+    # shellcheck source=/dev/null
+    [ -f "$_AUTOMATIONS_DIR/personal/bash/bash_prompt.sh" ] && \
+        source "$_AUTOMATIONS_DIR/personal/bash/bash_prompt.sh"
+
+    # --- JUSUF / HPC conveniences ---
+    # Activate the default project automatically if jutil is available
+    # (uncomment and set your project name)
+    # command -v jutil >/dev/null 2>&1 && jutil env activate -p <project> >/dev/null
+
+    # Quick access to cluster storage
+    alias goPROJECT='cd "$PROJECT"'
+    alias goSCRATCH='cd "$SCRATCH"'
+    alias goDATA='cd "$DATA"'
+    alias goHOME='cd "$HOME"'
+
+    # Job monitoring (SLURM on JUSUF)
+    alias jstat='squeue -u "$USER"'
+    alias jmy='squeue -u "$USER"'
+    alias jcanc='scancel'
+    alias jnodes='sinfo -o "%P %.20T %.10a %.10l %.6D %.10C %.30E"'
+else
+    echo "bashrc: $_AUTOMATIONS_DIR not found - set AUTOMATIONS_DIR or clone the automations repo" >&2
+fi
+
+# --- Conda (miniconda installed in $HOME, no root needed) ---
+# Standard conda init block location; adjust if your miniconda lives elsewhere.
+__conda_base=""
+for __c in "$HOME/miniconda3" "$HOME/opt/miniconda3" "/opt/miniconda3" "$HOME/anaconda3"; do
+    if [ -f "$__c/etc/profile.d/conda.sh" ]; then
+        __conda_base="$__c"
+        break
+    fi
+done
+if [ -n "$__conda_base" ]; then
+    # shellcheck source=/dev/null
+    source "$__conda_base/etc/profile.d/conda.sh"
+fi
+unset __conda_base __c

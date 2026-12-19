@@ -27,7 +27,7 @@ PERSONAL_DIR := $(SCRIPT_DIR)/personal
 UTILS_DIR := $(SCRIPT_DIR)/utils
 
 # Phony targets
-.PHONY: help setup check verify clean test lint doctor list-tools tools-installed update
+.PHONY: help setup check verify clean test lint doctor list-tools tools-installed update bash-setup
 
 # ===============================================
 # Help target (default)
@@ -45,6 +45,7 @@ help: ## Show this help message
 	@echo "  $(COLOR_GREEN)make plugins$(COLOR_RESET)      - Install ZSH plugins"
 	@echo "  $(COLOR_GREEN)make fonts$(COLOR_RESET)        - Install Nerd Fonts"
 	@echo "  $(COLOR_GREEN)make neovim$(COLOR_RESET)       - Install Neovim"
+	@echo "  $(COLOR_GREEN)make bash-setup$(COLOR_RESET)   - Install bash env for Linux HPC (e.g. JUSUF)"
 	@echo ""
 	@echo "$(COLOR_CYAN)Verification & Testing:$(COLOR_RESET)"
 	@echo "  $(COLOR_GREEN)make check$(COLOR_RESET)        - Syntax-check all shell scripts"
@@ -94,6 +95,14 @@ fonts: ## Install Nerd Fonts
 neovim: ## Install Neovim
 	@echo "$(COLOR_BLUE)✏️  Installing Neovim...$(COLOR_RESET)"
 	@cd $(DATA_DIR) && ./install_neovim.sh
+
+bash-setup: ## Install bash env for Linux HPC clusters (e.g. JUSUF)
+	@echo "$(COLOR_BLUE)🐧 Installing bash environment for HPC...$(COLOR_RESET)"
+	@cd $(DATA_DIR) && ./install_bash_env.sh
+	@echo ""
+	@echo "$(COLOR_GREEN)✅ Bash environment installed!$(COLOR_RESET)"
+	@echo "Run: source ~/.bashrc  (or open a new shell)"
+	@echo ""
 
 # ===============================================
 # Verification & Testing targets
