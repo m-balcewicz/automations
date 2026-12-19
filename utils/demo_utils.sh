@@ -8,7 +8,7 @@
 # ---------------------------------------
 
 # Source the shell utilities - relative path reference
-SCRIPT_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 UTILS_PATH="${SCRIPT_DIR}/shell_utils.sh"
 
 if [ -f "$UTILS_PATH" ]; then

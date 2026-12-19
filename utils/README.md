@@ -34,8 +34,8 @@ mk_log "Your message here" "true|false" "green|red|default"
 ```bash
 #!/bin/bash
 # Source the utilities
-SCRIPT_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
-UTILS_PATH="${SCRIPT_DIR}/../UTILS/shell_utils.sh"
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+UTILS_PATH="${SCRIPT_DIR}/../utils/shell_utils.sh"
 
 if [ -f "$UTILS_PATH" ]; then
     source "$UTILS_PATH"

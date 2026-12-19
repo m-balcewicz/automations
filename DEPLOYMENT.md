@@ -15,6 +15,50 @@ This guide provides step-by-step instructions for deploying the development envi
 - [ ] Ensure you have sudo/admin privileges if needed
 - [ ] Check available disk space (minimum 500MB recommended)
 - [ ] Verify internet connectivity for downloads
+- [ ] On case-sensitive filesystems (most Linux setups): clone into a
+      lowercase directory name — all scripts and git-tracked paths use
+      lowercase `utils/` and `personal/`
+
+### Third-Party Programs
+
+Programs installed automatically by the scripts:
+
+| Program | Installed via | Platform |
+|---|---|---|
+| Homebrew | `data/install_brew.sh` | macOS |
+| zsh | `data/install_zsh.sh` | Linux (macOS ships zsh) |
+| Oh-My-Zsh | curl installer | all |
+| Powerlevel10k theme | git clone | all |
+| zsh-autosuggestions, zsh-syntax-highlighting, you-should-use, zsh-completions | git clone | all |
+| JetBrains Mono Nerd Font (v3.0.2) | GitHub release | all |
+| Neovim | brew / apt / yum / dnf / pacman / AppImage | all |
+| build-essential / "Development Tools", curl, file, git | system package manager | Linux |
+
+Programs referenced by aliases or docs but **not** auto-installed (install manually if needed):
+`tmux`, `lsd` (aliases fall back to plain `ls`), `conda`, `docker`, `kubectl`, `jq`, `ripgrep`, `gh`, `node/npm`, `ssh/rsync/scp`.
+
+Tip: run `make tools-installed` after deployment to see which of these are present on the target machine.
+
+## 🛠 Using the Makefile (Recommended)
+
+A global `Makefile` provides a consistent entry point on every machine:
+
+```bash
+make            # or: make help  - show all available targets
+```
+
+| Target | Purpose |
+|---|---|
+| `make setup` | Complete interactive setup (same as `./setup.sh`) |
+| `make personal` | Personal environment only |
+| `make zsh` / `make plugins` / `make fonts` / `make neovim` | Individual components |
+| `make check` | Syntax-check all shell scripts (bash + zsh) |
+| `make verify` | Compare local installation against repo configs |
+| `make tools-installed` | List third-party tools actually installed |
+| `make doctor` / `make test` | Diagnostics and setup validation |
+| `make update` | Update Oh-My-Zsh, plugins, and theme |
+| `make lint` | Check for script issues (shebangs, paths, permissions) |
+| `make clean` | Remove `.broken`/`.DS_Store` files (with confirmation) |
 
 ## 🎯 Deployment Methods
 
@@ -234,9 +278,10 @@ chmod 755 data/ personal/ utils/
 # Test connectivity
 ping github.com
 
-# Use alternative download method
-export USE_MIRROR=true
-./setup.sh
+# If GitHub raw content is blocked, test the specific URLs used:
+#   https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh
+#   https://github.com/romkatv/powerlevel10k.git
+#   https://github.com/ryanoasis/nerd-fonts/releases/download/v3.0.2/JetBrainsMono.zip
 ```
 
 ## 🔄 Updating Existing Installation
@@ -246,10 +291,11 @@ export USE_MIRROR=true
 # Pull latest changes (if using git)
 git pull
 
-# Re-run setup to update components
-./setup.sh
+# Update Oh-My-Zsh, plugins, and Powerlevel10k in one step
+make update
 
-# Select option 6: "Update existing installation"
+# Or re-run the interactive setup
+./setup.sh
 ```
 
 ### Update Specific Components
@@ -291,10 +337,16 @@ source ~/.zshrc
 
 ### Automated Validation
 ```bash
-# Run the validation script
-./utils/demo_utils.sh
+# Compare the local installation against the repo (plugins, theme, configs, aliases, fonts)
+make verify
 
-# Check all components are working
+# Syntax-check all scripts
+make check
+
+# List which third-party tools are actually installed
+make tools-installed
+
+# Run the validation script
 ./utils/test_personal_setup.sh
 ```
 

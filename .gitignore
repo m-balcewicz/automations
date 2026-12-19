@@ -5,8 +5,8 @@
 .DS_Store
 
 # SSH Configuration - never commit sensitive connection information
-PERSONAL/.ssh/
-**/PERSONAL/.ssh/
+personal/.ssh/
+**/personal/.ssh/
 .ssh/
 **/.ssh/
 **/*ssh_config*

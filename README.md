@@ -16,7 +16,7 @@ A comprehensive, cross-platform automation suite for setting up a modern develop
 ## 📁 Project Structure
 
 ```
-AUTOMATIONS/
+automations/
 ├── setup.sh                    # 🎮 Master setup script (START HERE)
 ├── README.md                   # 📖 This documentation
 ├── data/                       # 🔧 Installation tools
@@ -62,7 +62,7 @@ AUTOMATIONS/
 ### Option 1: Complete Setup (Recommended)
 ```bash
 # Clone or download this repository
-cd AUTOMATIONS
+cd automations
 ./setup.sh
 # Select option 1 for complete setup
 ```
