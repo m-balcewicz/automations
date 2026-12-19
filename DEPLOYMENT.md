@@ -242,9 +242,9 @@ JUSUF-specific notes (see the
 - **Default project activation**: put your project name (one line) in
   `~/.automations_project`, e.g.:
   ```bash
-  echo "wave-indent" > ~/.automations_project
+  echo "project-name" > ~/.automations_project
   ```
-  The bashrc then runs `jutil env activate -p wave-indent` automatically
+  The bashrc then runs `jutil env activate -p project-name` automatically
   on every login (skipped silently if `jutil` is not installed).
   Alternatively `export AUTOMATIONS_PROJECT=<name>` before sourcing.
 - Activate/switch projects manually per session: `jutil env activate -p <project>`

@@ -27,12 +27,7 @@ _MY_C_GREEN="${_MY_ESC}[38;5;107m"     # ~#74975A - conda env / git branch
 _MY_C_RED="${_MY_ESC}[38;5;180m"       # ~#C7947B - error prompt char
 _MY_C_RESET="${_MY_ESC}[0m"
 
-# --- Track last exit status for the prompt char color ---
-_MY_PROMPT_LAST_EXIT=0
-_my_prompt_track_exit() {
-    _MY_PROMPT_LAST_EXIT=$?
-}
-trap '_my_prompt_track_exit' DEBUG
+# --- Track last exit status is handled in _my_prompt_render via PROMPT_COMMAND ---
 
 # --- Git branch (pure-style: branch name only) ---
 _my_prompt_git_branch() {
@@ -63,16 +58,22 @@ _my_prompt_dir() {
     printf '%s%s%s' "$_MY_C_ORANGE" "$dir" "$_MY_C_RESET"
 }
 
-# --- Prompt char: ❯ (red when last command failed) ---
-_my_prompt_char() {
-    if [ "$_MY_PROMPT_LAST_EXIT" -ne 0 ]; then
-        printf '%s❯%s' "$_MY_C_RED" "$_MY_C_RESET"
-    else
-        printf '❯%s' "$_MY_C_RESET"
-    fi
-}
+# --- Prompt char color is decided in _my_prompt_render below ---
 
-# --- Assemble PS1 ---
-# Static color codes are embedded directly (literal ESC bytes).
-# \\u / \\H expand to user/hostname; \\$( ... ) runs at each prompt.
-PS1="\n${_MY_C_PURPLE}\\u${_MY_C_RESET}${_MY_C_DARK_BLUE}@\\H${_MY_C_RESET} \\$( _my_prompt_dir )\\$( _my_prompt_conda )\\$( _my_prompt_git_branch )\n\\$( _my_prompt_char ) "
+# --- Assemble PS1 (single line, no literal backslashes) ---
+# Built with PROMPT_COMMAND: we compute the dynamic segments here and embed
+# their output directly into PS1, so there are no \\u / \\$( ) escaping issues.
+# Layout:  user@host dir (conda) branch ❯
+_my_prompt_render() {
+    local exit_code=$?
+    local prompt_char="${_MY_C_RESET}❯"
+    [ "$exit_code" -ne 0 ] && prompt_char="${_MY_C_RED}❯${_MY_C_RESET}"
+
+    PS1="${_MY_C_PURPLE}\\u${_MY_C_RESET}"
+    PS1="${PS1}${_MY_C_DARK_BLUE}@\\H${_MY_C_RESET} "
+    PS1="${PS1}$(_my_prompt_dir)"
+    PS1="${PS1}$(_my_prompt_conda)"
+    PS1="${PS1}$(_my_prompt_git_branch)"
+    PS1="${PS1}${prompt_char} "
+}
+PROMPT_COMMAND="_my_prompt_render"
