@@ -239,7 +239,15 @@ What you get:
 JUSUF-specific notes (see the
 [JSC environment docs](https://apps.fz-juelich.de/jsc/hps/jusuf/environment.html)):
 - Persistent settings belong in `~/.bashrc` / `~/.profile`
-- Activate your project per session: `jutil env activate -p <project>`
+- **Default project activation**: put your project name (one line) in
+  `~/.automations_project`, e.g.:
+  ```bash
+  echo "wave-indent" > ~/.automations_project
+  ```
+  The bashrc then runs `jutil env activate -p wave-indent` automatically
+  on every login (skipped silently if `jutil` is not installed).
+  Alternatively `export AUTOMATIONS_PROJECT=<name>` before sourcing.
+- Activate/switch projects manually per session: `jutil env activate -p <project>`
 - Use `$PROJECT`, `$SCRATCH`, `$DATA`, `$ARCHIVE` for storage paths
 - The bashrc adds `goPROJECT`/`goSCRATCH`/`goDATA` shortcuts and
   `jstat`/`jcanc`/`jnodes` SLURM aliases

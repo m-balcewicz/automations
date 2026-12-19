@@ -44,9 +44,19 @@ if [ -d "$_AUTOMATIONS_DIR" ]; then
         source "$_AUTOMATIONS_DIR/personal/bash/bash_prompt.sh"
 
     # --- JUSUF / HPC conveniences ---
-    # Activate the default project automatically if jutil is available
-    # (uncomment and set your project name)
-    # command -v jutil >/dev/null 2>&1 && jutil env activate -p <project> >/dev/null
+    # Activate the default project automatically if jutil is available.
+    # Set your project name in ~/.automations_project (one line, e.g. "project-name")
+    # or export AUTOMATIONS_PROJECT before sourcing. Per-machine config keeps
+    # the repo portable across clusters with different project names.
+    _AUTOMATIONS_PROJECT="${AUTOMATIONS_PROJECT:-}"
+    if [ -z "$_AUTOMATIONS_PROJECT" ] && [ -f "$HOME/.automations_project" ]; then
+        _AUTOMATIONS_PROJECT="$(head -n1 "$HOME/.automations_project" | tr -d '[:space:]')"
+    fi
+    if [ -n "$_AUTOMATIONS_PROJECT" ] && command -v jutil >/dev/null 2>&1; then
+        jutil env activate -p "$_AUTOMATIONS_PROJECT" >/dev/null 2>&1 || \
+            echo "bashrc: jutil activation failed for project '$_AUTOMATIONS_PROJECT'" >&2
+    fi
+    unset _AUTOMATIONS_PROJECT
 
     # Quick access to cluster storage
     alias goPROJECT='cd "$PROJECT"'
